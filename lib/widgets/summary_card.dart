@@ -2,45 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class SummaryCard extends StatelessWidget {
-  final double income;
-  final double expense;
-  final double balance;
+  final double totalIncome;
+  final double totalExpense;
 
-  SummaryCard({
-    required this.income,
-    required this.expense,
-    required this.balance,
+  const SummaryCard({
+    super.key,
+    required this.totalIncome,
+    required this.totalExpense,
   });
 
   @override
   Widget build(BuildContext context) {
-    final currencyFormat = NumberFormat.currency(
+    final balance = totalIncome - totalExpense;
+    final currency = NumberFormat.currency(
       locale: 'id_ID',
       symbol: 'Rp ',
+      decimalDigits: 0,
     );
 
     return Card(
       elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            Text("Saldo Saat Ini", style: TextStyle(fontSize: 16)),
+            const Text("Saldo Saat Ini", style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 8),
             Text(
-              currencyFormat.format(balance),
-              style: TextStyle(
-                fontSize: 28,
+              currency.format(balance),
+              style: const TextStyle(
+                fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: Colors.blue,
               ),
             ),
-            Divider(),
+            const Divider(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildStat("Pemasukan", income, Colors.green),
-                _buildStat("Pengeluaran", expense, Colors.red),
+                _buildStat("Pemasukan", totalIncome, Colors.green),
+                _buildStat("Pengeluaran", totalExpense, Colors.red),
               ],
             ),
           ],
@@ -49,13 +51,18 @@ class SummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStat(String label, double val, Color color) {
+  Widget _buildStat(String label, double amount, Color color) {
+    final currency = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
     return Column(
       children: [
-        Text(label, style: TextStyle(fontSize: 12)),
+        Text(label, style: const TextStyle(fontSize: 12)),
         Text(
-          NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ').format(val),
-          style: TextStyle(color: color, fontWeight: FontWeight.bold),
+          currency.format(amount),
+          style: TextStyle(fontWeight: FontWeight.bold, color: color),
         ),
       ],
     );
