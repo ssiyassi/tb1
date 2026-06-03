@@ -19,7 +19,12 @@ class TransactionItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final category = categories.firstWhere(
       (cat) => cat.id == transaction.categoryId,
-      orElse: () => Category(id: '', name: 'Tanpa Kategori', type: ''),
+      orElse: () => Category(
+        id: '',
+        name: 'Tanpa Kategori',
+        type: '',
+        icon: Icons.category,
+      ),
     );
 
     final isIncome = transaction.type == 'income';
@@ -35,16 +40,18 @@ class TransactionItem extends StatelessWidget {
         leading: CircleAvatar(
           backgroundColor: isIncome ? Colors.green[100] : Colors.red[100],
           child: Icon(
-            isIncome ? Icons.arrow_downward : Icons.arrow_upward,
+            category.icon, // Gunakan ikon dari kategori
+            //isIncome ? Icons.arrow_downward : Icons.arrow_upward,
             color: isIncome ? Colors.green : Colors.red,
           ),
         ),
         title: Text(
           transaction.title,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         subtitle: Text(
-          "${category.name} • ${DateFormat('dd MMM yyyy').format(transaction.date)}",
+          "${DateFormat('dd MMM yyyy').format(transaction.date)}",
+          style: const TextStyle(fontSize: 10, color: Colors.grey),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -54,10 +61,17 @@ class TransactionItem extends StatelessWidget {
               style: TextStyle(
                 color: isIncome ? Colors.green : Colors.red,
                 fontWeight: FontWeight.bold,
+                fontSize: 12,
               ),
             ),
+            const SizedBox(width: 8),
+            // TOMBOL HAPUS
             IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
+              icon: const Icon(
+                Icons.delete_outline,
+                color: Colors.red,
+                size: 16,
+              ),
               onPressed: () => onDelete(transaction.id),
             ),
           ],

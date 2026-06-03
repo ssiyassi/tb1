@@ -18,3 +18,8 @@ class FinanceApp extends StatelessWidget {
     );
   }
 }
+
+// Compatibility wrapper for tests expecting `MyApp`.
+class MyApp extends FinanceApp {
+  const MyApp({super.key}) : super();
+}

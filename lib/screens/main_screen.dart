@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-//import 'package:intl/intl.dart';
+import 'package:intl/intl.dart';
 import '../models/category.dart';
 import '../models/transaction.dart';
 import 'dashboard_screen.dart';
@@ -18,11 +18,22 @@ class _MainScreenState extends State<MainScreen> {
 
   // IN-MEMORY DATA
   List<Category> categories = [
-    Category(id: 'c1', name: 'Gaji', type: 'income'),
-    Category(id: 'c2', name: 'Bonus', type: 'income'),
-    Category(id: 'c3', name: 'Makanan', type: 'expense'),
-    Category(id: 'c4', name: 'Transportasi', type: 'expense'),
-    Category(id: 'c5', name: 'Hiburan', type: 'expense'),
+    Category(id: '1', name: 'Gaji', type: 'income', icon: Icons.payments),
+    Category(id: '2', name: 'Bonus', type: 'income', icon: Icons.redeem),
+    Category(id: '3', name: 'Makanan', type: 'expense', icon: Icons.fastfood),
+    Category(
+      id: '4',
+      name: 'Transportasi',
+      type: 'expense',
+      icon: Icons.directions_car,
+    ),
+    Category(
+      id: '5',
+      name: 'Hiburan',
+      type: 'expense',
+      icon: Icons.sports_esports,
+    ),
+    Category(id: '6', name: 'Pendidikan', type: 'expense', icon: Icons.school),
   ];
 
   List<Transaction> transactions = [];
@@ -32,6 +43,15 @@ class _MainScreenState extends State<MainScreen> {
       setState(() => transactions.insert(0, tx));
   void _deleteTransaction(String id) =>
       setState(() => transactions.removeWhere((tx) => tx.id == id));
+  void _updateTransaction(Transaction updatedTx) {
+    setState(() {
+      // Mencari index transaksi yang memiliki ID yang sama
+      final index = transactions.indexWhere((tx) => tx.id == updatedTx.id);
+      if (index != -1) {
+        transactions[index] = updatedTx;
+      }
+    });
+  }
 
   // LOGIC KATEGORI
   void _addCategory(Category cat) => setState(() => categories.add(cat));
@@ -48,6 +68,9 @@ class _MainScreenState extends State<MainScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setModalState) {
           // Filter kategori sesuai tipe
@@ -62,71 +85,106 @@ class _MainScreenState extends State<MainScreen> {
               left: 20,
               right: 20,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  "Tambah Transaksi",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                TextField(
-                  controller: titleController,
-                  decoration: const InputDecoration(labelText: "Judul"),
-                ),
-                TextField(
-                  controller: amountController,
-                  decoration: const InputDecoration(labelText: "Jumlah"),
-                  keyboardType: TextInputType.number,
-                ),
-                DropdownButtonFormField(
-                  value: selectedType,
-                  items: const [
-                    DropdownMenuItem(value: 'income', child: Text("Income")),
-                    DropdownMenuItem(value: 'expense', child: Text("Expense")),
-                  ],
-                  onChanged: (val) {
-                    setModalState(() {
-                      selectedType = val.toString();
-                      selectedCategoryId =
-                          null; // Reset category saat tipe berubah
-                    });
-                  },
-                ),
-                DropdownButtonFormField(
-                  value: selectedCategoryId,
-                  hint: const Text("Pilih Kategori"),
-                  items: filteredCats
-                      .map(
-                        (c) =>
-                            DropdownMenuItem(value: c.id, child: Text(c.name)),
-                      )
-                      .toList(),
-                  onChanged: (val) =>
-                      setModalState(() => selectedCategoryId = val.toString()),
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () {
-                    if (titleController.text.isNotEmpty &&
-                        amountController.text.isNotEmpty &&
-                        selectedCategoryId != null) {
-                      _addTransaction(
-                        Transaction(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    "Tambah Transaksi",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  DropdownButtonFormField(
+                    initialValue: selectedType,
+                    decoration: const InputDecoration(
+                      labelText: "Tipe",
+                      border: OutlineInputBorder(),
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'income', child: Text("Income")),
+                      DropdownMenuItem(
+                        value: 'expense',
+                        child: Text("Expense"),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      setModalState(() {
+                        selectedType = val.toString();
+                        selectedCategoryId =
+                            null; // Reset category saat tipe berubah
+                      });
+                    },
+                  ),
+                  TextField(
+                    controller: titleController,
+                    decoration: const InputDecoration(labelText: "Judul"),
+                  ),
+                  TextField(
+                    controller: amountController,
+                    decoration: const InputDecoration(labelText: "Jumlah"),
+                    keyboardType: TextInputType.number,
+                  ),
+                  DropdownButtonFormField(
+                    initialValue: selectedCategoryId,
+                    hint: const Text("Pilih Kategori"),
+                    items: filteredCats
+                        .map(
+                          (c) => DropdownMenuItem(
+                            value: c.id,
+                            child: Text(c.name),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (val) => setModalState(
+                      () => selectedCategoryId = val.toString(),
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  // FITUR TAMBAHAN: Edit Tanggal
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "Tanggal: ${DateFormat('dd/MM/yyyy').format(selectedDate)}",
+                      ),
+                      TextButton(
+                        onPressed: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: selectedDate,
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime.now(),
+                          );
+                          if (picked != null)
+                            setModalState(() => selectedDate = picked);
+                        },
+                        child: const Text("Ubah Tanggal"),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (titleController.text.isNotEmpty &&
+                          amountController.text.isNotEmpty &&
+                          selectedCategoryId != null) {
+                        final newTx = Transaction(
                           id: DateTime.now().toString(),
                           title: titleController.text,
                           amount: double.parse(amountController.text),
                           type: selectedType,
                           categoryId: selectedCategoryId!,
                           date: selectedDate,
-                        ),
-                      );
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: const Text("Tambah"),
-                ),
-                const SizedBox(height: 20),
-              ],
+                        );
+
+                        _addTransaction(newTx);
+                        Navigator.pop(context);
+                      }
+                    },
+                    child: const Text("SIMPAN"),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
           );
         },
@@ -172,10 +230,7 @@ class _MainScreenState extends State<MainScreen> {
         currentIndex: _currentIndex,
         onTap: (index) => setState(() => _currentIndex = index),
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard),
-            label: "Dashboard",
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
           BottomNavigationBarItem(
             icon: Icon(Icons.receipt_long),
             label: "Transaksi",
